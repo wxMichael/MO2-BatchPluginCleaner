@@ -4,9 +4,11 @@
 # Modified for Fallout 4
 # For mo 2.5.2+. Use at your own risk.
 
+import datetime as dt
 import operator
 import re
 import typing
+from pathlib import Path
 
 import mobase
 from PyQt6.QtCore import QAbstractItemModel, QModelIndex, Qt, pyqtSignal
@@ -409,6 +411,12 @@ class CleanerPlugin(mobase.IPluginTool):
 				"If the ini path should be explicitly provided.  May need to be enabled if you get errors from xEdit.",
 				default_value=False,
 			),
+			mobase.PluginSetting(
+				"save_dirty_plugins",
+				"Sends logs and backups of dirty plugins to BatchPluginCleanerOutput folder under MO2 base path.",
+				default_value=True,
+			),
+			mobase.PluginSetting("auto_close", "Auto close plugin selection window after clean.", default_value=True),
 			mobase.PluginSetting("exe_name_xedit", "Invoke xEdit as xEdit, not a game-specific name such as FO4Edit.", default_value=False),
 		]
 
@@ -462,12 +470,18 @@ class CleanerPlugin(mobase.IPluginTool):
 
 	def run_clean(self, plugins: set[str]) -> None:
 		failed: list[str] = []
+		save_logs = self.__organizer.pluginSetting(self.name(), "save_dirty_plugins")
+		output_dir = Path(self.__organizer.basePath()) / "BatchPluginCleanerOutput"
+		if save_logs:
+			output_dir.mkdir(exist_ok=True)
+
 		xedit_executable_name = (
 			"xEdit"
 			if self.__organizer.pluginSetting(self.name(), "exe_name_xedit")
 			else game_info[self.__organizer.managedGame().gameShortName()]["xEditName"]
 		)
 		clean_count = 0
+		total_count = 0
 		plugin_names = list(plugins)
 		# Sort the plugins so they are cleaned by priority
 		plugin_names.sort(key=lambda plugin_name: 0 - self.__organizer.pluginList().priority(plugin_name))
@@ -485,6 +499,11 @@ class CleanerPlugin(mobase.IPluginTool):
 				args.append(
 					f'-I:"{self.__organizer.managedGame().documentsDirectory().path()}/{self.__organizer.managedGame().iniFiles()[0]}"'
 				)
+			
+			log_file: Path | None = None
+			if save_logs:
+				log_file = output_dir / f"{plugin}_{dt.datetime.now().strftime('%Y%m%d_%H%M%S')}.log"
+				args.extend((f'-B:"{output_dir}/"', f'-R:"{log_file}"'))
 
 			args.extend((
 				game_info[self.__organizer.managedGame().gameShortName()]["xEditSwitch"],
@@ -506,13 +525,24 @@ class CleanerPlugin(mobase.IPluginTool):
 			elif exit_code != 0:
 				failed.append(plugin)
 			else:
-				clean_count += 1
+				total_count += 1
+				if log_file is None or search_log_file(log_file, "    dirty:"):
+					clean_count += 1
+				else:
+					log_file.unlink(missing_ok=True)  # plugin was already clean, drop the log
 
 		if failed:
 			QMessageBox.critical(self.__parentWidget, "Failed to clean some plugins!", "\n".join(failed))
 		elif clean_count > 0:
-			QMessageBox.information(self.__parentWidget, "Clean successful", f"Successfully cleaned {clean_count} plugins")
+			QMessageBox.information(self.__parentWidget, "Clean successful", f"Successfully cleaned {clean_count} of {total_count} plugins")
+
+		if self.__organizer.pluginSetting(self.name(), "auto_close"):
+			self.__dialog.close()
 
 
 def createPlugin() -> mobase.IPluginTool:  # ruff: ignore[invalid-function-name]
 	return CleanerPlugin()
+
+def search_log_file(log_file_path: Path, search_string: str) -> bool:
+	with log_file_path.open(encoding="utf-8", errors="replace") as file:
+		return any(line.startswith(search_string) for line in file)
