@@ -27,7 +27,7 @@ uv run ty check          # type check
 
 ### Git hook
 
-A `pre-push` hook checks `CHANGELOG.md` before a release tag is pushed. It runs when you push a `v*` tag, and stops the push if the changelog isn't ready for that version.
+A `pre-push` hook checks `CHANGELOG.md` before a release tag is pushed. It runs when you push a `v*` tag, and stops the push if the changelog isn't ready for that version.  
 Hooks need to be enabled per clone:
 
 ```sh
@@ -40,6 +40,6 @@ git config core.hooksPath .githooks
 2. Move Unreleased [CHANGELOG.md](CHANGELOG.md) entries to a new `## [X.Y.Z]` heading and update the compare links at the bottom.
 2. Commit, then tag and push: `git tag vX.Y.Z` and `git push origin vX.Y.Z`.
 
-The release workflow builds the zip, creates the GitHub release from the changelog, and uploads to Nexus Mods.
-Fork repos need these secrets and variables configured per [Nexus-Mods/upload-action](https://github.com/Nexus-Mods/upload-action):
+The release workflow builds the zip, creates the GitHub release from the changelog, and uploads to Nexus Mods.  
+Fork repos need these secrets and variables configured per [Nexus-Mods/upload-action](https://github.com/Nexus-Mods/upload-action):  
 `NEXUSMODS_API_KEY`, `NEXUSMODS_MOD_ID`, `NEXUSMODS_FILE_ID`
