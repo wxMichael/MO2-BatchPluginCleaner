@@ -1,101 +1,116 @@
 [project]
 name = "mo2-batchplugincleaner"
 version = "1.1.1"
-requires-python = ">=3.12"
-
-[tool.poetry]
-name = "mo2-batchplugincleaner"
-version = "1.1.1"
 description = "Plugin for Mod Organizer 2 that will automatically run FO4Edit Quick Auto Clean on a set of plugins."
-authors = ["bluebuiy", "wxMichael"]
-
-[tool.poetry.dependencies]
-python = "^3.12"
-pyqt6 = "^6.7.1"
-
-[tool.poetry.group.dev.dependencies]
-mobase-stubs = "^2.5.2"
-mypy = "^1.13.0"
-poetry-plugin-up = "^0.7.2"
-
-[build-system]
-requires = ["poetry-core"]
-build-backend = "poetry.core.masonry.api"
-
-[tool.pyright]
-typeCheckingMode = "standard"
-reportUnusedImport = false    # Redundant with Ruff F401
+license = "GPL-3.0-only"
+authors = [ { name = "bluebuiy" }, { name = "wxMichael" } ]
+requires-python = ">=3.12,<3.13"
+classifiers = [
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.12",
+]
+dependencies = [
+    "mobase-stubs>=2.5.2",
+    "pyqt6>=6.7.1",
+    "ruff>=0.17.6",
+    "ty>=1.0.0",
+]
 
 [tool.ruff]
-indent-width = 4
 line-length = 140
-
-[tool.ruff.format]
-preview = true
-indent-style = "tab"
-line-ending = "auto"
-quote-style = "double"
-skip-magic-trailing-comma = false
-
-[tool.ruff.lint]
-ignore = [
-	"ANN101",  # Deprecated
-	"ANN401",  # Allow use of typing.Any
-	"E501",    # Duplicate of B950 line-too-long
-	"E722",    # Duplicate of B001 bare-except
-	"PLR0904", # too-many-public-methods
-	"PLR0912", # too-many-branches
-	"PLR0914", # too-many-local-variables
-	"PLR0915", # too-many-statements
-	"PLR1702", # too-many-nested-blocks
-	"TRY003",  # Allow custom exception messages
-	"TRY400",  # Use `logging.exception` instead of `logging.error`
-	"UP027",   # Deprecated
-	"PLR2004", # Allow magic values in comparisons
-	"PLR6301", # no-self-use
-	"PLW2901", # Allow overwriting loop variables
+indent-width = 4
+format.preview = true
+format.indent-style = "tab"
+lint.extend-select = [
+    "A",     # Builtin Shadowing
+    "ANN",   # Type Annotations
+    "ARG",   # Unused Arguments
+    "ASYNC", # Async Suggestions
+    "B",     # Bugs/Design Problems
+    "BLE",   # Blind Except
+    "C4",    # Comprehensions
+    # "C901",  # Complex Structures
+    "COM",   # Commas
+    # "D",     # pydocstyle
+    # "DTZ",   # Unsafe/Naive Datetimes
+    "EM",    # Exception Messages
+    "FA",    # Future Annotations
+    "FBT",   # Boolean Traps
+    "FLY",   # F-Strings
+    "FURB",  # Modernization
+    "G",     # Logging Formatting
+    "I",     # Import Sorting
+    "ICN",   # Import Naming Conventions
+    "INT",   # gettext
+    "ISC",   # Implicit String Concatenation
+    "LOG",   # Logging
+    "N",     # PEP8 Naming Conventions
+    "PERF",  # Performance Anti-Patterns
+    "PGH",   # PyGrep Hooks
+    "PIE",   # Misc Lints
+    "PL",    # Pylint
+    "PT",    # PyTest
+    "PTH",   # Prefer Pathlib
+    "PYI",   # Stub Files
+    "Q",     # Quotes
+    "RET",   # Return
+    "RSE",   # Raise
+    "RUF",   # Ruff
+    # "S",     # Security Testing
+    "SIM",   # Simplify
+    "SLF",   # Self
+    # "T20",   # print
+    "TC",    # Type Checking
+    "TID",   # Tidy Imports
+    "TRY",   # Exception Anti-Patterns
+    "UP",    # pyupgrade (New Syntax Suggestions)
 ]
-
-extend-select = [
-	"A",     # Builtin Shadowing
-	"ANN",   # Type Annotations
-	"ASYNC", # Async Suggestions
-	"ARG",   # Unused Arguments
-	"B",     # Bugs/Design Problems
-	"BLE",   # Blind Except
-	"C4",    # Comprehensions
-	"FA",    # Future Annotations
-	"FLY",   # F-Strings
-	"FURB",  # Modernization
-	"I",     # Import Sorting
-	"ICN",   # Import Naming Conventions
-	"ISC",   # Implicit String Concatenation
-	"LOG",   # Logging
-	"PERF",  # Performance Anti-Patterns
-	"PIE",   # Misc Lints
-	"PL",    # Pylint
-	"PT",    # PyTest
-	"PTH",   # Prefer Pathlib
-	"RET",   # Return
-	"RSE",   # Raise
-	"RUF",   # Ruff
-	"SIM",   # Simplify
-	"SLF",   # Self
-	"TCH",   # Type Checking
-	"TID",   # Tidy Imports
-	"TRY",   # Exception Anti-Patterns
-	"UP",    # pyupgrade (New Syntax Suggestions)
-
-	# "D",     # pydocstyle
-	# "C901",  # Complex Structures
-	# "COM",   # Commas
-	# "DTZ",   # Unsafe/Naive Datetimes
-	# "EM",    # Exception Messages
-	# "FBT",   # Boolean Traps
-	# "G",     # Logging Formatting
-	# "N",     # PEP8 Naming Conventions
-	# "PGH",   # PyGrep Hooks
-	# "PYI",   # Stub Files
-	# "Q",     # Quotes
-	# "S",     # Security Testing
+lint.ignore = [
+    "avoidable-escaped-quote",                   # Prefer ruff
+    "bad-quotes-docstring",                      # Prefer ruff
+    "bad-quotes-inline-string",                  # Prefer ruff
+    "bad-quotes-multiline-string",               # Prefer ruff
+    "bare-except",                               # Duplicate of B001
+    "BLE",                                       # Blind Except
+    "docstring-in-stub",
+    "docstring-tab-indentation",                 # Prefer ruff
+    "indentation-with-invalid-multiple",         # Prefer ruff
+    "indentation-with-invalid-multiple-comment", # Prefer ruff
+    "line-too-long",                             # Prefer ruff
+    "magic-value-comparison",
+    "missing-trailing-comma",                    # Prefer ruff
+    "mixed-case-variable-in-class-scope",
+    "no-self-use",
+    "over-indented",                             # Prefer ruff
+    "prohibited-trailing-comma",                 # Prefer ruff
+    "redundant-literal-union",
+    "shebang-not-first-line",
+    "start-process-with-no-shell",
+    "suspicious-subprocess-import",
+    "tab-indentation",                           # Prefer ruff
+    "too-many-arguments",
+    "too-many-branches",
+    "too-many-locals",
+    "too-many-nested-blocks",
+    "too-many-positional-arguments",
+    "too-many-public-methods",
+    "too-many-return-statements",
+    "too-many-statements",
+    "triple-single-quotes",                      # Prefer ruff
+    "undefined-local-with-import-star",
+    "undefined-local-with-import-star-usage",
+    "unnecessary-escaped-quote",                 # Prefer ruff
 ]
+lint.preview = true
+
+[tool.pyproject-fmt]
+indent = 4
+
+[tool.pyright]
+typeCheckingMode = "strict"
+reportMissingParameterType = false  # Redundant with Ruff ANN001
+reportUndefinedVariable = false  # Redundant with Ruff F821
+reportUnknownMemberType = false
+reportUnusedImport = false  # Redundant with Ruff F401
+reportUnusedVariable = false  # Redundant with Ruff F841
+reportWildcardImportFromLibrary = false

@@ -1,0 +1,44 @@
+#!/bin/sh
+# Before pushing a v* tag, check the CHANGELOG.md in the tagged commit is ready for that release.
+# Enable with: git config core.hooksPath .githooks
+
+py=""
+for c in python python3; do
+	# skip Windows launcher stubs: running them can trigger a Python install
+	case "$(command -v "$c" 2>/dev/null)" in
+		""|*/WindowsApps/*) continue ;;
+	esac
+	if "$c" -c "" >/dev/null 2>&1; then py=$c; break; fi
+done
+
+zero=0000000000000000000000000000000000000000
+status=0
+
+while read -r local_ref local_sha _remote_ref _remote_sha; do
+	case "$local_ref" in
+		refs/tags/v[0-9]*) ;;
+		*) continue ;;
+	esac
+	[ "$local_sha" = "$zero" ] && continue # tag deletion
+
+	if [ -z "$py" ]; then
+		echo "pre-push: python not found, skipping changelog check" >&2
+		exit 0
+	fi
+
+	version=${local_ref#refs/tags/v}
+	script="$(git rev-parse --show-toplevel)/.github/scripts/check_changelog.py"
+	tmp=$(mktemp -d)
+	if git show "$local_sha^{commit}:CHANGELOG.md" > "$tmp/CHANGELOG.md" 2>/dev/null; then
+		if ! (cd "$tmp" && "$py" "$script" "$version"); then
+			echo "pre-push: $local_ref is not ready to release; fix CHANGELOG.md and re-tag" >&2
+			status=1
+		fi
+	else
+		echo "pre-push: no CHANGELOG.md in $local_ref" >&2
+		status=1
+	fi
+	rm -rf "$tmp"
+done
+
+exit $status
