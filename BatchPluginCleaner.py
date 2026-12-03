@@ -8,12 +8,12 @@ import operator
 import re
 import typing
 
-import mobase  # type: ignore
+import mobase
 from PyQt6.QtCore import QAbstractItemModel, QModelIndex, Qt, pyqtSignal
 from PyQt6.QtGui import QIcon
 from PyQt6.QtWidgets import QCheckBox, QDialog, QHBoxLayout, QListView, QMessageBox, QPushButton, QVBoxLayout, QWidget
 
-launchOptions = [
+launch_options = [
 	"-IKnowWhatImDoing",
 	"-QuickAutoClean",
 	"-autoexit",
@@ -28,7 +28,7 @@ class GameInfo(typing.TypedDict):
 	bethPlugins: set[str]
 
 
-gameInfo: dict[str, GameInfo] = {
+game_info: dict[str, GameInfo] = {
 	"Oblivion": {
 		"xEditName": "TES4Edit",
 		"xEditSwitch": "-tes4",
@@ -226,29 +226,29 @@ gameInfo: dict[str, GameInfo] = {
 	},
 }
 
-ccPattern = re.compile(r"cc\w{6}[0-9]{3}-")
+cc_pattern = re.compile(r"cc\w{6}[0-9]{3}-")
 
 
 class PluginSelectionLine(QWidget):
-	enableChange = pyqtSignal(bool, str)
+	enableChange = pyqtSignal(bool, str)  # ty: ignore[missing-argument]
 
-	def __init__(self, pluginName: str, parent: QWidget | None = None) -> None:
-		super().__init__(parent)
+	def __init__(self, pluginName: str, parent: QWidget | None = None) -> None:  # ruff: ignore[invalid-argument-name]
+		super().__init__(parent)  # ty: ignore[invalid-argument-type]
 		self.__pluginName = pluginName
 		self.__checkbox = QCheckBox(pluginName, self)
-		self.__checkbox.stateChanged.connect(self.__checkboxChange)
+		self.__checkbox.stateChanged.connect(self.__checkbox_change)
 
 		layout = QVBoxLayout(self)
 		layout.addWidget(self.__checkbox)
 
-	def __checkboxChange(self, state: Qt.CheckState) -> None:  # noqa: ARG002
+	def __checkbox_change(self, state: Qt.CheckState) -> None:  # ruff: ignore[unused-method-argument]
 		self.enableChange.emit(self.__checkbox.isChecked(), self.__pluginName)
 
-	def setState(self, state: bool) -> None:
+	def setState(self, state: bool) -> None:  # ruff: ignore[boolean-type-hint-positional-argument, invalid-function-name]
 		if state:
-			self.__checkbox.setCheckState(2)  # type: ignore
+			self.__checkbox.setCheckState(2)  # ty: ignore[invalid-argument-type]
 		else:
-			self.__checkbox.setCheckState(0)  # type: ignore
+			self.__checkbox.setCheckState(0)  # ty: ignore[invalid-argument-type]
 
 
 class PluginListModel(QAbstractItemModel):
@@ -259,20 +259,20 @@ class PluginListModel(QAbstractItemModel):
 	def flags(self, index: QModelIndex) -> Qt.ItemFlag:
 		if index.isValid():
 			return Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsUserCheckable
-		return None  # type: ignore
+		return None  # ty: ignore[invalid-explicit-return]
 
-	def index(self, row: int, column: int, parent: QModelIndex | None = None) -> QModelIndex:  # noqa: ARG002
+	def index(self, row: int, column: int, parent: QModelIndex | None = None) -> QModelIndex:  # ruff: ignore[unused-method-argument]
 		if column == 0:
 			return self.createIndex(row, column, self.__data[row][1])
 		return QModelIndex()
 
-	def parent(self, child: QModelIndex) -> QModelIndex | None:  # type: ignore  # noqa: ARG002
+	def parent(self, child: QModelIndex) -> QModelIndex:  # ruff: ignore[unused-method-argument]  # ty: ignore[incompatible-method-override]
 		return QModelIndex()
 
-	def rowCount(self, parent: QModelIndex | None = None) -> int:  # noqa: ARG002
+	def rowCount(self, parent: QModelIndex | None = None) -> int:  # ruff: ignore[unused-method-argument, invalid-function-name]
 		return len(self.__data)
 
-	def columnCount(self, parent: QModelIndex | None = None) -> int:  # noqa: ARG002
+	def columnCount(self, parent: QModelIndex | None = None) -> int:  # ruff: ignore[unused-method-argument, invalid-function-name]
 		return 1
 
 	def data(self, index: QModelIndex, role: int = Qt.ItemDataRole.EditRole) -> Qt.CheckState | str | None:
@@ -286,54 +286,54 @@ class PluginListModel(QAbstractItemModel):
 			return self.__data[row][1]
 		return None
 
-	def setData(self, index: QModelIndex, value: typing.Any, role: int = Qt.ItemDataRole.CheckStateRole) -> bool:
+	def setData(self, index: QModelIndex, value: object, role: int = Qt.ItemDataRole.CheckStateRole) -> bool:  # ruff: ignore[invalid-function-name]
 		if role == Qt.ItemDataRole.CheckStateRole and index.isValid():
-			inState = None
+			in_state = None
 			# Comment from bluebuiy:
 			# I have no idea how these are supposed to be referenced. Qt.CheckState.Checked and Qt.CheckState.Unchecked are not working.
 			if value == 2:
-				inState = True
+				in_state = True
 			elif value == 0:
-				inState = False
+				in_state = False
 
-			if inState is not None:
-				self.__data[index.row()] = (inState, self.__data[index.row()][1], self.__data[index.row()][2])
+			if in_state is not None:
+				self.__data[index.row()] = (in_state, self.__data[index.row()][1], self.__data[index.row()][2])
 				self.dataChanged.emit(index, index, [role])
 
 			return True
 		return False
 
-	def addPlugin(self, pluginName: str, priority: int, state: bool) -> None:
-		self.__data.append((state, pluginName, priority))
+	def add_plugin(self, plugin_name: str, priority: int, *, state: bool) -> None:
+		self.__data.append((state, plugin_name, priority))
 
-	def getEnabledPlugins(self) -> set[str]:
+	def get_enabled_plugins(self) -> set[str]:
 		ret = set()
 		for item in self.__data:
 			if item[0]:
 				ret.add(item[1])
 		return ret
 
-	def deselectAll(self) -> None:
+	def deselect_all(self) -> None:
 		self.beginResetModel()
 		for i, val in enumerate(self.__data):
 			self.__data[i] = (False, val[1], val[2])
 		self.endResetModel()
 
-	def selectAll(self) -> None:
+	def select_all(self) -> None:
 		self.beginResetModel()
 		for i, val in enumerate(self.__data):
 			self.__data[i] = (True, val[1], val[2])
 		self.endResetModel()
 
-	def sortData(self, key: typing.Callable) -> None:
+	def sort_data(self, key: typing.Callable) -> None:
 		self.beginResetModel()
 		self.__data.sort(key=key)
 		self.endResetModel()
 
 
 class PluginSelectWindow(QDialog):
-	startAction = pyqtSignal()
-	cancelAction = pyqtSignal()
+	startAction = pyqtSignal()  # ty: ignore[missing-argument]
+	cancelAction = pyqtSignal()  # ty: ignore[missing-argument]
 
 	def __init__(self, parent: QWidget | None = None) -> None:
 		super().__init__(parent)
@@ -345,44 +345,44 @@ class PluginSelectWindow(QDialog):
 		self.__listView = QListView()
 		self.__listView.setModel(self.__listModel)
 
-		selectAllButton = QPushButton("Select All")
-		selectNoneButton = QPushButton("Select None")
-		startButton = QPushButton("Clean")
+		select_all_button = QPushButton("Select All")
+		select_none_button = QPushButton("Select None")
+		start_button = QPushButton("Clean")
 
 		self.__layout.addWidget(self.__listView)
 
-		buttonHolder = QWidget()
-		buttonLayout = QVBoxLayout(buttonHolder)
+		button_holder = QWidget()
+		button_layout = QVBoxLayout(button_holder)
 
-		buttonLayout.addWidget(selectAllButton)
-		buttonLayout.addWidget(selectNoneButton)
-		buttonLayout.addWidget(startButton)
+		button_layout.addWidget(select_all_button)
+		button_layout.addWidget(select_none_button)
+		button_layout.addWidget(start_button)
 
-		self.__layout.addWidget(buttonHolder)
+		self.__layout.addWidget(button_holder)
 
 		self.setLayout(self.__layout)
 
-		selectAllButton.clicked.connect(self.__selectAll)
-		selectNoneButton.clicked.connect(self.__selectNone)
-		startButton.clicked.connect(self.__startPressed)
+		select_all_button.clicked.connect(self.__select_all)
+		select_none_button.clicked.connect(self.__select_none)
+		start_button.clicked.connect(self.__start_pressed)
 
-	def addPlugin(self, pluginName: str, priority: int, defaultState: bool) -> None:
-		self.__listModel.addPlugin(pluginName, priority, defaultState)
+	def add_plugin(self, plugin_name: str, priority: int, *, default_state: bool) -> None:
+		self.__listModel.add_plugin(plugin_name, priority, state=default_state)
 
-	def getPluginList(self) -> set[str]:
-		return self.__listModel.getEnabledPlugins()
+	def get_plugin_list(self) -> set[str]:
+		return self.__listModel.get_enabled_plugins()
 
-	def sortPlugins(self, key: typing.Callable) -> None:
-		self.__listModel.sortData(key)
+	def sort_plugins(self, key: typing.Callable) -> None:
+		self.__listModel.sort_data(key)
 
-	def __startPressed(self) -> None:
+	def __start_pressed(self) -> None:
 		self.startAction.emit()
 
-	def __selectNone(self) -> None:
-		self.__listModel.deselectAll()
+	def __select_none(self) -> None:
+		self.__listModel.deselect_all()
 
-	def __selectAll(self) -> None:
-		self.__listModel.selectAll()
+	def __select_all(self) -> None:
+		self.__listModel.select_all()
 
 
 class CleanerPlugin(mobase.IPluginTool):
@@ -400,16 +400,16 @@ class CleanerPlugin(mobase.IPluginTool):
 	def author(self) -> str:
 		return "bluebuiy & wxMichael"
 
-	def displayName(self) -> str:
+	def displayName(self) -> str:  # ruff: ignore[invalid-function-name]
 		return "Clean Plugins"
 
 	def description(self) -> str:
-		return f'Clean all plugins with one button. Requres {gameInfo[self.__organizer.managedGame().gameShortName()]["xEditName"]}.'
+		return f"Clean all plugins with one button. Requres {game_info[self.__organizer.managedGame().gameShortName()]['xEditName']}."
 
 	def version(self) -> mobase.VersionInfo:
 		return mobase.VersionInfo(1, 1, 0)
 
-	def isActive(self) -> mobase.MoVariant:
+	def isActive(self) -> mobase.MoVariant:  # ruff: ignore[invalid-function-name]
 		return self.__organizer.pluginSetting(self.name(), "enabled")
 
 	def tooltip(self) -> str:
@@ -417,84 +417,86 @@ class CleanerPlugin(mobase.IPluginTool):
 
 	def settings(self) -> list[mobase.PluginSetting]:
 		return [
-			mobase.PluginSetting("enabled", "Enable this plugin", True),
-			mobase.PluginSetting("clean_cc", "Clean Creation Club plugins", True),
-			mobase.PluginSetting("clean_beth", "Clean base game plugins", False),
-			mobase.PluginSetting("clean_else", "Clean mod plugins", True),
-			mobase.PluginSetting("sort_by_priority", "If plugins should be ordered by priority instead of alphabetically", True),
+			mobase.PluginSetting("enabled", "Enable this plugin", default_value=True),
+			mobase.PluginSetting("clean_cc", "Clean Creation Club plugins", default_value=True),
+			mobase.PluginSetting("clean_beth", "Clean base game plugins", default_value=False),
+			mobase.PluginSetting("clean_else", "Clean mod plugins", default_value=True),
+			mobase.PluginSetting(
+				"sort_by_priority", "If plugins should be ordered by priority instead of alphabetically", default_value=True
+			),
 			mobase.PluginSetting(
 				"explicit_data_path",
 				"If the data directory should be explicitly provided.  May need to be enabled if you get errors from xEdit.",
-				False,
+				default_value=False,
 			),
 			mobase.PluginSetting(
 				"explicit_ini_path",
 				"If the ini path should be explicitly provided.  May need to be enabled if you get errors from xEdit.",
-				False,
+				default_value=False,
 			),
-			mobase.PluginSetting("exe_name_xedit", "Invoke xEdit as xEdit, not a game-specific name such as FO4Edit.", False),
+			mobase.PluginSetting("exe_name_xedit", "Invoke xEdit as xEdit, not a game-specific name such as FO4Edit.", default_value=False),
 		]
 
 	def icon(self) -> QIcon:
 		return QIcon()
 
-	def setParentWidget(self, parent: QWidget) -> None:
+	def setParentWidget(self, parent: QWidget) -> None:  # ruff: ignore[invalid-function-name]
 		self.__parentWidget = parent
 
 	def display(self) -> None:
 		self.__dialog = PluginSelectWindow(self.__parentWidget)
 		self.__dialog.startAction.connect(self.__start)
 
-		pluginList = self.__organizer.pluginList()
-		pluginNames = list(pluginList.pluginNames())
+		plugin_list = self.__organizer.pluginList()
+		plugin_names = list(plugin_list.pluginNames())
 		# Exclude main masters because they should not be cleaned.
-		for master in gameInfo[self.__organizer.managedGame().gameShortName()]["mainMasters"]:
-			if master in pluginNames:
-				pluginNames.remove(master)
+		for master in game_info[self.__organizer.managedGame().gameShortName()]["mainMasters"]:
+			if master in plugin_names:
+				plugin_names.remove(master)
 
-		cleanCC = self.__organizer.pluginSetting(self.name(), "clean_cc")
-		cleanBeth = self.__organizer.pluginSetting(self.name(), "clean_beth")
-		cleanElse = self.__organizer.pluginSetting(self.name(), "clean_else")
-		for plugin in pluginNames:
-			pluginDefaultState = False
+		clean_cc = self.__organizer.pluginSetting(self.name(), "clean_cc")
+		clean_beth = self.__organizer.pluginSetting(self.name(), "clean_beth")
+		clean_else = self.__organizer.pluginSetting(self.name(), "clean_else")
+		for plugin in plugin_names:
+			plugin_default_state = False
 
-			if pluginList.state(plugin) == mobase.PluginState.ACTIVE:
-				isCC = ccPattern.match(plugin) is not None
-				isBeth = plugin in gameInfo[self.__organizer.managedGame().gameShortName()]["bethPlugins"]
-				if (cleanCC and isCC) or (cleanBeth and isBeth):
-					pluginDefaultState = True
-				if not isBeth and not isCC and cleanElse:
-					pluginDefaultState = True
+			if plugin_list.state(plugin) == mobase.PluginState.ACTIVE:
+				is_cc = cc_pattern.match(plugin) is not None
+				is_beth = plugin in game_info[self.__organizer.managedGame().gameShortName()]["bethPlugins"]
+				if (clean_cc and is_cc) or (clean_beth and is_beth):
+					plugin_default_state = True
+				if not is_beth and not is_cc and clean_else:
+					plugin_default_state = True
 
-			self.__dialog.addPlugin(plugin, pluginList.priority(plugin), pluginDefaultState)
+			self.__dialog.add_plugin(plugin, plugin_list.priority(plugin), default_state=plugin_default_state)
 
 		if self.__organizer.pluginSetting(self.name(), "sort_by_priority"):
-			self.__dialog.sortPlugins(key=operator.itemgetter(2))
+			self.__dialog.sort_plugins(key=operator.itemgetter(2))
 		else:
-			self.__dialog.sortPlugins(key=operator.itemgetter(1))
+			self.__dialog.sort_plugins(key=operator.itemgetter(1))
 
 		self.__dialog.open()
 
 	def __start(self) -> None:
-		self.runClean(self.__dialog.getPluginList())
+		self.run_clean(self.__dialog.get_plugin_list())
 
-	def runClean(self, pluginNamesSet: set[str]) -> None:
+	def run_clean(self, plugins: set[str]) -> None:
 		failed: list[str] = []
-		xEditExecutableName = (
+		xedit_executable_name = (
 			"xEdit"
 			if self.__organizer.pluginSetting(self.name(), "exe_name_xedit")
-			else gameInfo[self.__organizer.managedGame().gameShortName()]["xEditName"]
+			else game_info[self.__organizer.managedGame().gameShortName()]["xEditName"]
 		)
-		cleanCount = 0
-		pluginNames = list(pluginNamesSet)
+		clean_count = 0
+		plugin_names = list(plugins)
 		# Sort the plugins so they are cleaned by priority
-		pluginNames.sort(key=lambda pluginName: 0 - self.__organizer.pluginList().priority(pluginName))
-		for plugin in pluginNames:
+		plugin_names.sort(key=lambda plugin_name: 0 - self.__organizer.pluginList().priority(plugin_name))
+		for plugin in plugin_names:
 			if self.__canceled:
 				self.__canceled = False
 				break
 
-			args = list(launchOptions)
+			args = list(launch_options)
 
 			if self.__organizer.pluginSetting(self.name(), "explicit_data_path"):
 				args.append(f'-D:"{self.__organizer.managedGame().dataDirectory().absolutePath()}"')
@@ -505,32 +507,32 @@ class CleanerPlugin(mobase.IPluginTool):
 				)
 
 			args.extend((
-				gameInfo[self.__organizer.managedGame().gameShortName()]["xEditSwitch"],
+				game_info[self.__organizer.managedGame().gameShortName()]["xEditSwitch"],
 				f'"{plugin}"',
 			))
 
-			exe = self.__organizer.startApplication(xEditExecutableName, args)
+			exe = self.__organizer.startApplication(xedit_executable_name, args)
 			if exe == mobase.INVALID_HANDLE_VALUE:
 				QMessageBox.critical(
 					self.__parentWidget,
 					"Failed to start xEdit",
-					f'Make sure xEdit is registered as an executable (Ctrl+E) with the name "{xEditExecutableName}"',
+					f'Make sure xEdit is registered as an executable (Ctrl+E) with the name "{xedit_executable_name}"',
 				)
 				return
 
-			waitResult, exitCode = self.__organizer.waitForApplication(exe, False)
-			if not waitResult:
+			wait_result, exit_code = self.__organizer.waitForApplication(exe, refresh=False)
+			if not wait_result:
 				self.__canceled = True
-			elif exitCode != 0:
+			elif exit_code != 0:
 				failed.append(plugin)
 			else:
-				cleanCount += 1
+				clean_count += 1
 
 		if failed:
 			QMessageBox.critical(self.__parentWidget, "Failed to clean some plugins!", "\n".join(failed))
-		elif cleanCount > 0:
-			QMessageBox.information(self.__parentWidget, "Clean successful", f"Successfully cleaned {cleanCount} plugins")
+		elif clean_count > 0:
+			QMessageBox.information(self.__parentWidget, "Clean successful", f"Successfully cleaned {clean_count} plugins")
 
 
-def createPlugin() -> mobase.IPluginTool:
+def createPlugin() -> mobase.IPluginTool:  # ruff: ignore[invalid-function-name]
 	return CleanerPlugin()
