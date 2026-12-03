@@ -1,6 +1,6 @@
 # Original plugin created for Skyrim by bluebuiy
 # Original Mod Page: https://www.nexusmods.com/skyrimspecialedition/mods/59598
-# This ver Mod Page: https://www.nexusmods.com/fallout4/mods/84962
+# This ver Mod Page: https://www.nexusmods.com/fallout4/mods/85067
 # Modified for Fallout 4
 # For mo 2.5.2+. Use at your own risk.
 
