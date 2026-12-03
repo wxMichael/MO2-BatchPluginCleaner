@@ -275,8 +275,7 @@ class PluginListModel(QAbstractItemModel):
 			if in_state is not None:
 				self.__data[index.row()] = (in_state, self.__data[index.row()][1], self.__data[index.row()][2])
 				self.dataChanged.emit(index, index, [role])
-
-			return True
+				return True
 		return False
 
 	def add_plugin(self, plugin_name: str, priority: int, *, state: bool) -> None:
