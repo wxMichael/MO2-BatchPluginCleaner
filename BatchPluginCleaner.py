@@ -379,7 +379,8 @@ class CleanerPlugin(mobase.IPluginTool):
 		return "Clean Plugins"
 
 	def description(self) -> str:
-		return f"Clean all plugins with one button. Requres {game_info[self.__organizer.managedGame().gameShortName()]['xEditName']}."
+		info = game_info.get(self.__organizer.managedGame().gameShortName())
+		return f"Clean all plugins with one button. Requires {info['xEditName'] if info else 'xEdit'}."
 
 	def version(self) -> mobase.VersionInfo:
 		return mobase.VersionInfo(1, 1, 0)
@@ -419,6 +420,11 @@ class CleanerPlugin(mobase.IPluginTool):
 		self.__parentWidget = parent
 
 	def display(self) -> None:
+		game_name = self.__organizer.managedGame().gameShortName()
+		if game_name not in game_info:
+			QMessageBox.warning(self.__parentWidget, "Unsupported game", f"Batch Plugin Cleaner does not support {game_name}.")
+			return
+
 		self.__dialog = PluginSelectWindow(self.__parentWidget)
 		self.__dialog.startAction.connect(self.__start)
 
