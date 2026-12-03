@@ -237,7 +237,7 @@ class PluginListModel(QAbstractItemModel):
 	def flags(self, index: QModelIndex) -> Qt.ItemFlag:
 		if index.isValid():
 			return Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsUserCheckable
-		return None  # ty: ignore[invalid-explicit-return]
+		return Qt.ItemFlag.NoItemFlags
 
 	def index(self, row: int, column: int, parent: QModelIndex | None = None) -> QModelIndex:  # ruff: ignore[unused-method-argument]
 		if column == 0 and 0 <= row < len(self.__data):
@@ -267,11 +267,9 @@ class PluginListModel(QAbstractItemModel):
 	def setData(self, index: QModelIndex, value: object, role: int = Qt.ItemDataRole.CheckStateRole) -> bool:  # ruff: ignore[invalid-function-name]
 		if role == Qt.ItemDataRole.CheckStateRole and index.isValid():
 			in_state = None
-			# Comment from bluebuiy:
-			# I have no idea how these are supposed to be referenced. Qt.CheckState.Checked and Qt.CheckState.Unchecked are not working.
-			if value == 2:
+			if value in {Qt.CheckState.Checked, Qt.CheckState.Checked.value}:
 				in_state = True
-			elif value == 0:
+			elif value in {Qt.CheckState.Unchecked, Qt.CheckState.Unchecked.value}:
 				in_state = False
 
 			if in_state is not None:
