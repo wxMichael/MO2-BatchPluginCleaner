@@ -15,6 +15,8 @@ from PyQt6.QtCore import QAbstractItemModel, QModelIndex, Qt, pyqtSignal
 from PyQt6.QtGui import QIcon
 from PyQt6.QtWidgets import QDialog, QHBoxLayout, QListView, QMessageBox, QPushButton, QVBoxLayout, QWidget
 
+plugin_version = (1, 2, 0)
+
 launch_options = [
 	"-IKnowWhatImDoing",
 	"-QuickAutoClean",
@@ -384,7 +386,7 @@ class CleanerPlugin(mobase.IPluginTool):
 		return f"Clean all plugins with one button. Requires {info['xEditName'] if info else 'xEdit'}."
 
 	def version(self) -> mobase.VersionInfo:
-		return mobase.VersionInfo(1, 1, 0)
+		return mobase.VersionInfo(*plugin_version)
 
 	def isActive(self) -> mobase.MoVariant:  # ruff: ignore[invalid-function-name]
 		return self.__organizer.pluginSetting(self.name(), "enabled")

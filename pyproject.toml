@@ -1,6 +1,6 @@
 [project]
 name = "mo2-batchplugincleaner"
-version = "1.1.1"
+version = "1.2.0"
 description = "Plugin for Mod Organizer 2 that will automatically run FO4Edit Quick Auto Clean on a set of plugins."
 license = "GPL-3.0-only"
 authors = [ { name = "bluebuiy" }, { name = "wxMichael" } ]

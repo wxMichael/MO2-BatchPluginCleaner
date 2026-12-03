@@ -20,9 +20,17 @@ Conventions:
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-02
+
+### Added
+
+- Option to save xEdit logs and backups to a `BatchPluginCleanerOutput` folder under the MO2 base path (`save_dirty_plugins`, default off). Logs for plugins that were already clean are deleted automatically. Thanks to tkoopman for the PR.
+- Option to automatically close the plugin selection window after cleaning (`auto_close`, default on).
+
 ### Changed
 
 - Code cleanup and project maintenance.
+- Success message now shows how many plugins were cleaned.
 
 ### Fixed
 
@@ -65,7 +73,8 @@ Conventions:
 - Only initially select active plugins
 - Moved config variables to the top of the file in case people want to tweak them
 
-[Unreleased]: https://github.com/wxMichael/MO2-BatchPluginCleaner/compare/v1.1.2...HEAD
+[Unreleased]: https://github.com/wxMichael/MO2-BatchPluginCleaner/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/wxMichael/MO2-BatchPluginCleaner/releases/tag/v1.2.0
 [1.1.2]: https://github.com/wxMichael/MO2-BatchPluginCleaner/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/wxMichael/MO2-BatchPluginCleaner/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/wxMichael/MO2-BatchPluginCleaner/compare/v1.0.0...v1.1.0
