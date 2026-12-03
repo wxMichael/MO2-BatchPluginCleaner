@@ -11,7 +11,7 @@ import typing
 import mobase
 from PyQt6.QtCore import QAbstractItemModel, QModelIndex, Qt, pyqtSignal
 from PyQt6.QtGui import QIcon
-from PyQt6.QtWidgets import QCheckBox, QDialog, QHBoxLayout, QListView, QMessageBox, QPushButton, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QDialog, QHBoxLayout, QListView, QMessageBox, QPushButton, QVBoxLayout, QWidget
 
 launch_options = [
 	"-IKnowWhatImDoing",
@@ -229,28 +229,6 @@ game_info: dict[str, GameInfo] = {
 cc_pattern = re.compile(r"cc\w{6}[0-9]{3}-")
 
 
-class PluginSelectionLine(QWidget):
-	enableChange = pyqtSignal(bool, str)  # ty: ignore[missing-argument]
-
-	def __init__(self, pluginName: str, parent: QWidget | None = None) -> None:  # ruff: ignore[invalid-argument-name]
-		super().__init__(parent)  # ty: ignore[invalid-argument-type]
-		self.__pluginName = pluginName
-		self.__checkbox = QCheckBox(pluginName, self)
-		self.__checkbox.stateChanged.connect(self.__checkbox_change)
-
-		layout = QVBoxLayout(self)
-		layout.addWidget(self.__checkbox)
-
-	def __checkbox_change(self, state: Qt.CheckState) -> None:  # ruff: ignore[unused-method-argument]
-		self.enableChange.emit(self.__checkbox.isChecked(), self.__pluginName)
-
-	def setState(self, state: bool) -> None:  # ruff: ignore[boolean-type-hint-positional-argument, invalid-function-name]
-		if state:
-			self.__checkbox.setCheckState(2)  # ty: ignore[invalid-argument-type]
-		else:
-			self.__checkbox.setCheckState(0)  # ty: ignore[invalid-argument-type]
-
-
 class PluginListModel(QAbstractItemModel):
 	def __init__(self, parent: QWidget | None = None) -> None:
 		super().__init__(parent)
@@ -333,7 +311,6 @@ class PluginListModel(QAbstractItemModel):
 
 class PluginSelectWindow(QDialog):
 	startAction = pyqtSignal()  # ty: ignore[missing-argument]
-	cancelAction = pyqtSignal()  # ty: ignore[missing-argument]
 
 	def __init__(self, parent: QWidget | None = None) -> None:
 		super().__init__(parent)
