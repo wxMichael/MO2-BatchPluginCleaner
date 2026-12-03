@@ -285,7 +285,7 @@ class PluginListModel(QAbstractItemModel):
 		self.__data.append((state, plugin_name, priority))
 
 	def get_enabled_plugins(self) -> set[str]:
-		ret = set()
+		ret: set[str] = set()
 		for item in self.__data:
 			if item[0]:
 				ret.add(item[1])
@@ -303,7 +303,7 @@ class PluginListModel(QAbstractItemModel):
 			self.__data[i] = (True, val[1], val[2])
 		self.endResetModel()
 
-	def sort_data(self, key: typing.Callable) -> None:
+	def sort_data(self, key: typing.Callable[[tuple[bool, str, int]], typing.Any]) -> None:
 		self.beginResetModel()
 		self.__data.sort(key=key)
 		self.endResetModel()
@@ -349,7 +349,7 @@ class PluginSelectWindow(QDialog):
 	def get_plugin_list(self) -> set[str]:
 		return self.__listModel.get_enabled_plugins()
 
-	def sort_plugins(self, key: typing.Callable) -> None:
+	def sort_plugins(self, key: typing.Callable[[tuple[bool, str, int]], typing.Any]) -> None:
 		self.__listModel.sort_data(key)
 
 	def __start_pressed(self) -> None:
