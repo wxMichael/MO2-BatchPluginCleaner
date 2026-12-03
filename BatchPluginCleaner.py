@@ -240,7 +240,7 @@ class PluginListModel(QAbstractItemModel):
 		return None  # ty: ignore[invalid-explicit-return]
 
 	def index(self, row: int, column: int, parent: QModelIndex | None = None) -> QModelIndex:  # ruff: ignore[unused-method-argument]
-		if column == 0:
+		if column == 0 and 0 <= row < len(self.__data):
 			return self.createIndex(row, column, self.__data[row][1])
 		return QModelIndex()
 
