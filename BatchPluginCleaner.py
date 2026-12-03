@@ -414,7 +414,7 @@ class CleanerPlugin(mobase.IPluginTool):
 			mobase.PluginSetting(
 				"save_dirty_plugins",
 				"Sends logs and backups of dirty plugins to BatchPluginCleanerOutput folder under MO2 base path.",
-				default_value=True,
+				default_value=False,
 			),
 			mobase.PluginSetting("auto_close", "Auto close plugin selection window after clean.", default_value=True),
 			mobase.PluginSetting("exe_name_xedit", "Invoke xEdit as xEdit, not a game-specific name such as FO4Edit.", default_value=False),
@@ -499,7 +499,7 @@ class CleanerPlugin(mobase.IPluginTool):
 				args.append(
 					f'-I:"{self.__organizer.managedGame().documentsDirectory().path()}/{self.__organizer.managedGame().iniFiles()[0]}"'
 				)
-			
+
 			log_file: Path | None = None
 			if save_logs:
 				log_file = output_dir / f"{plugin}_{dt.datetime.now().strftime('%Y%m%d_%H%M%S')}.log"
@@ -542,6 +542,7 @@ class CleanerPlugin(mobase.IPluginTool):
 
 def createPlugin() -> mobase.IPluginTool:  # ruff: ignore[invalid-function-name]
 	return CleanerPlugin()
+
 
 def search_log_file(log_file_path: Path, search_string: str) -> bool:
 	with log_file_path.open(encoding="utf-8", errors="replace") as file:
